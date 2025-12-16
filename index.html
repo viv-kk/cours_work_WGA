@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>WebGraphApp - Построитель графиков функций</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="start-screen">
+        <div class="logo">📈</div>
+        <h1>WebGraphApp</h1>
+        <p class="description">Инструмент для построения графиков функций</p>
+        <div id="startStatus" class="status info">
+            Добро пожаловать! Войдите или зарегистрируйтесь
+        </div>
+        <input type="text" id="startUsername" placeholder="Имя пользователя">
+        <input type="password" id="startPassword" placeholder="Пароль">
+        <div class="auth-buttons">
+            <button class="login-btn" onclick="startLogin()">Войти</button>
+            <button class="register-btn" onclick="startRegister()">Зарегистрироваться</button>
+        </div>
+        <button class="guest-btn" onclick="startAsGuest()">Продолжить как гость</button>
+    </div>
+    <!-- Основной интерфейс -->
+    <div id="mainInterface" class="main-interface">
+        <div class="app-header">
+            <h1>📈 WebGraphApp - Построитель графиков функций</h1>
+        </div>
+        <div class="container">
+            <!-- Левая панель -->
+            <div class="left-panel">
+                <!-- Информация о пользователе -->
+                <div id="userInfo" class="user-info">
+                    <strong>👤 Вход выполнен как:</strong> <span id="usernameDisplay"></span>
+                    <button onclick="logout()" class="secondary" style="margin-top: 10px; width: auto;">Выйти</button>
+                </div>
+                <!-- Статус -->
+                <div id="status" class="status info">
+                    Готов к работе
+                </div>
+                <!-- Построение графика -->
+                <div id="graphSection" class="section">
+                    <h2>📊 Построение графика</h2>
+                    <label><strong>Функция y = f(x):</strong></label>
+                    <input type="text" id="functionInput" placeholder="например: tan(x)" 
+                           style="font-family: monospace; font-size: 16px;" value="tan(x)">
+                    <div class="function-examples">
+                        <div class="example-btn" onclick="setExample('sin(x)')">sin(x)</div>
+                        <div class="example-btn" onclick="setExample('cos(x)')">cos(x)</div>
+                        <div class="example-btn" onclick="setExample('tan(x)')">tan(x)</div>
+                        <div class="example-btn" onclick="setExample('cot(x)')">cot(x)</div>
+                        <div class="example-btn" onclick="setExample('exp(x)')">exp(x)</div>
+                        <div class="example-btn" onclick="setExample('log(x+1)')">log(x+1)</div>
+                        <div class="example-btn" onclick="setExample('sqrt(abs(x))')">sqrt(|x|)</div>
+                        <div class="example-btn" onclick="setExample('x^2')">x²</div>
+                        <div class="example-btn" onclick="setExample('1/(1+x^2)')">1/(1+x²)</div>
+                        <div class="example-btn" onclick="setExample('exp(-x^2)')">exp(-x²)</div>
+                    </div>
+                    <div class="range-inputs">
+                        <div class="range-group">
+                            <label>От X:</label>
+                            <input type="number" id="fromX" value="-3" step="0.1">
+                        </div>
+                        <div class="range-group">
+                            <label>До X:</label>
+                            <input type="number" id="toX" value="3" step="0.1">
+                        </div>
+                        <div class="range-group">
+                            <label>Точек:</label>
+                            <input type="number" id="pointsCount" value="300" min="10" max="5000" step="10">
+                        </div>
+                        <div class="range-group">
+                            <label>Цвет линии:</label>
+                            <input type="color" id="lineColor" value="#3498db">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button onclick="calculateAndPlot()" class="success">🚀 Построить график</button>
+                    </div>
+                    <div class="function-help">
+                        <h4>📝 Справка по функциям:</h4>
+                        <div class="help-list">
+                            <div><strong>Тригонометрия:</strong> sin, cos, tan/tg, cot/ctg</div>
+                            <div><strong>Обратные:</strong> asin, acos, atan</div>
+                            <div><strong>Логарифмы:</strong> log/ln, loga, lg/log10</div>
+                            <div><strong>Экспонента:</strong> exp(x) = e^x</div>
+                            <div><strong>Корни:</strong> sqrt, cbrt</div>
+                            <div><strong>Модуль:</strong> abs, fabs</div>
+                            <div><strong>Округление:</strong> floor, ceil, round</div>
+                            <div><strong>Углы:</strong> rad = &deg; в рад.</div>
+                            <div><strong>Константы:</strong> pi, e</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Список построенных графиков -->
+                <div id="graphsListSection" class="section">
+                    <h2>📈 Построенные графики</h2>
+                    <div id="graphsList">
+                        <div style="text-align: center; color: #666; padding: 20px;">Нет построенных графиков</div>
+                    </div>
+                    <button onclick="clearAllGraphs()" class="danger" style="width: auto; margin-top: 15px;">
+                        🗑️ Удалить все графики
+                    </button>
+                </div>
+                <!-- Кнопка истории для зарегистрированных пользователей -->
+                <div id="historySection" class="section" style="display: none;">
+                    <h2>📜 История графиков</h2>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <button onclick="loadHistory()" style="width: auto;">
+                            🔄 Обновить историю
+                        </button>
+                        <button onclick="clearHistory()" class="danger" style="width: auto;">
+                            🗑️ Очистить всю историю
+                        </button>
+                    </div>
+                    <div id="historyList" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            Нажмите "Обновить историю" для загрузки
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Правая панель -->
+            <div class="right-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">📈 График функции</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="saveAsImage()" class="secondary" style="width: auto;">
+                            💾 Сохранить как изображение
+                        </button>
+                        <button onclick="clearAllGraphs()" class="danger" style="width: auto;">
+                            🗑️ Очистить все
+                        </button>
+                    </div>
+                </div>
+                <!-- Контейнер для графика с фиксированной высотой -->
+                <div class="chart-container" id="chartContainer">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+                <!-- Информация о графиках -->
+                <div class="graph-info-section">
+                    <h3 style="margin-top: 20px;">Информация о графиках</h3>
+                    <div id="graphDetails" style="margin: 10px 0; padding: 10px; background-color: #f8f9fa; border-radius: 4px;">
+                        График не построен
+                    </div>
+                    <div class="derivative-section">
+                        <h4>🧮 Производная</h4>
+                        <div class="derivative-controls">
+                            <select id="derivativeFunctionSelect">
+                                <option value="">Выберите функцию</option>
+                            </select>
+                            <button onclick="calculateDerivative()" class="derivative-calculate-btn">
+                                📐 Посчитать
+                            </button>
+                        </div>
+                        <div id="derivativeResult">
+                            <!-- Здесь будет результат -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
